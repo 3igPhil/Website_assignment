@@ -131,15 +131,18 @@ def client(client_id):
     cursor.execute('select name, surname from employee where employee_id = %s', (client_id,))
     person = cursor.fetchone()
 
-    search = request.args.get('batch') or ''
+    search = request.args.get('search') or ''
     page = request.args.get('page', 1, type = int)
     per_page = 20
 
     cursor.execute('''
                     select count(*)
-                    from sample as s left join product as p on s.product_id = p.product_id
+                    from sample as s
+                    left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
-                    where s.client_id = %s and s.batch_no like %s
+                    where s.client_id = %s
+                    and concat_ws(' ', s.batch_no, p.name, t.name_long, s.creation_date,
+                    s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
                     ''', (client_id, '%' + search +'%'))
 
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
@@ -156,7 +159,9 @@ def client(client_id):
                     from sample as s
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
-                    where s.client_id = %s and s.batch_no like %s
+                    where s.client_id = %s
+                    and concat_ws(' ', s.batch_no, p.name, t.name_long, s.creation_date,
+                        s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
                     order by s.creation_date desc
                     limit %s offset %s;
                     ''', (client_id, '%' + search + '%', per_page, (page - 1) * per_page))
@@ -180,7 +185,7 @@ def client(client_id):
 
     #loading the client page for the choosen client by providing name and surname
     return render_template('client.html', person = person, samples = samples, 
-                           client_id = client_id, batch = search, status = status, 
+                           client_id = client_id, search = search, status = status, 
                            chart_labels = chart_labels, page = page, total_pages = total_pages)
 
 @app.route('/analyst/<int:analyst_id>')
@@ -198,11 +203,13 @@ def analyst(analyst_id):
 
     cursor.execute('''
                     select count(*)
-                    from sample as s left join product as p on s.product_id = p.product_id
+                    from sample as s
+                    left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
                     where s.analyst_id = %s and s.analysed = 1
-                    and (s.batch_no like %s or s.sample_id like %s)
-                    ''', (analyst_id,'%' + search + '%', search))
+                    and concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long, s.creation_date,
+                        s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
+                    ''', (analyst_id,'%' + search + '%'))
 
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
@@ -218,10 +225,11 @@ def analyst(analyst_id):
                     from sample as s
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
-                    where (s.analyst_id = %s and s.analysed = 1)
-                    and (s.batch_no like %s or s.sample_id like %s)
+                    where s.analyst_id = %s and s.analysed = 1
+                        and concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long, s.creation_date,
+                            s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
                     order by s.result_date desc
-                    limit %s offset %s''', (analyst_id,'%' + search + '%', search, 
+                    limit %s offset %s''', (analyst_id,'%' + search + '%',  
                                             per_page, (page - 1) * per_page))
     done = cursor.fetchall()
 
@@ -289,7 +297,7 @@ def analyst(analyst_id):
                            open_samples = open_samples, qualified = qualified,
                             chart_months = chart_months, chart_samples = chart_samples,
                              available = available, page = page, total_pages = total_pages, 
-                             analyst_id = analyst_id )
+                             analyst_id = analyst_id, search = search)
 
 @app.route('/samples')
 def all_samples():

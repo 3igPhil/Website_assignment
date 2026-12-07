@@ -13,12 +13,14 @@
             <strong>client</strong> or an <strong>analyst</strong>.</li>
         <li>Select your name in the dropdown and click <strong>GO</strong>.</li>
         <li><strong>Clients</strong> see a chart with the state of their samples and a table
-            with all their samples. Use the search field to find a specific batch.</li>
+            with all their samples. The search field finds any value shown in the table,
+            for example a batch, product, test or date (e.g. <code>2026-11</code>).</li>
         <li><strong>Analysts</strong> see their analyses per month, the open samples assigned
             to them, unassigned samples in their laboratory they could take over, their
             analysed samples (with search) and the tests they are qualified for.</li>
         <li>The page <a href="{{ url_for('all_samples') }}">All samples</a> lists every sample.
-            Search by batch or sample number and filter with the buttons
+            Search for any value in the table (sample number, batch, product, test,
+            client, analyst, date or result) and filter with the buttons
             <em>Open</em>, <em>Analysed</em> and <em>Overdue</em>. Click an active button
             again to remove the filter.</li>
         <li>Long tables are split into pages of 20 rows. Use <strong>Previous</strong> and
