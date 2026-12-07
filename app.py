@@ -21,7 +21,7 @@ for i in range(12):
     chart_months.append(f'{year}-{month:02d}')
     month -= 1
     if month == 0:
-        month == 12
+        month = 12
         year -= 1
 chart_months.reverse()
 
@@ -201,7 +201,8 @@ def analyst(analyst_id):
                     from sample as s left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
                     where s.analyst_id = %s and s.analysed = 1
-                    ''', (analyst_id,))
+                    and (s.batch_no like %s or s.sample_id like %s)
+                    ''', (analyst_id,'%' + search + '%', search))
 
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
@@ -296,18 +297,29 @@ def all_samples():
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    search = request.args.get('batch') or ''
+    search = request.args.get('search') or ''
 
     page = request.args.get('page', 1, type = int)
     per_page = 20
 
     status = request.args.get('status') or ''
 
-    where = ' where (s.batch_no like %s or s.sample_id like %s)'
+
+    joins = '''from sample as s
+        left join product as p on s.product_id = p.product_id
+        join test as t on s.test_id = t.test_id
+        join employee as c on s.client_id = c.employee_id
+        left join employee as a on s.analyst_id = a.employee_id
+        '''
+    where = '''where concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long,
+                            c.name, c.surname, a.name, a.surname,
+                            s.creation_date, s.due_date, s.result_value,
+                            t.lloq_unit, s.result_date) like %s'''
+
     if status in filters:
         where += ' and ' + filters[status]
 
-    cursor.execute('select count(*) from sample as s ' + where, ('%' + search + '%', search))
+    cursor.execute('select count(*) ' + joins + where, ('%' + search + '%',))
 
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
@@ -323,16 +335,11 @@ def all_samples():
                             else 'open'
                         end as status,
                         s.result_value, t.lloq_unit as unit, s.result_date, p.pubchem_cid,
-                        p.pubchem_sid
-                    from sample as s
-                    left join product as p on s.product_id = p.product_id
-                    join test as t on s.test_id = t.test_id
-                    join employee as c on s.client_id = c.employee_id
-                    left join employee as a on s.analyst_id = a.employee_id'''
-                    + where + '''
-                    order by creation_date desc
+                        p.pubchem_sid '''
+                    + joins + where + '''
+                    order by s.creation_date desc
                     limit %s offset %s
-                    ''', ('%' + search + '%', search, per_page, (page - 1) * per_page))
+                    ''', ('%' + search + '%', per_page, (page - 1) * per_page))
 
     samples = cursor.fetchall()
 
@@ -340,7 +347,7 @@ def all_samples():
     connection.close()
 
     return render_template('all_samples.html', samples = samples, page = page, 
-                           total_pages = total_pages, batch = search, status = status)
+                           total_pages = total_pages, search = search, status = status)
 
 
 
