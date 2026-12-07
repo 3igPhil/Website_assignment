@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import product_link %}
+
+{% block title %}Client{% endblock %}
+
+{% block content %}
+
+<h1>{{ person[0] }} {{ person[1] }}</h1>
+
+<div class = 'chart-small'>
+<canvas id="testChart"></canvas></div>
+<script>
+    new Chart(document.getElementById('testChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ chart_labels|tojson }},
+            datasets: [{
+                label: 'Samples',
+                data: {{ status|tojson }},
+                backgroundColor: ['#0f4c5c', '#7fb3db', '#c0392b']
+            }] 
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: true
+                },
+                title: {
+                    display: true,
+                    text: 'Current state of Samples',
+                    font: { size: 35, weight: 'bold' },
+                    color: '#0f4c5c'
+                }
+            }
+        }
+    });
+</script>
+
+
+
+
+<h1>Registered Samples</h1>
+<div class = 'toolbar'>
+<form action="{{ url_for('client', client_id = client_id) }}" method="get">
+    <input type="text" name="batch" placeholder="Batch number" value="{{ batch }}">
+    <button type="submit">Search</button>
+</form>
+</div>
+
+{% if samples %}
+<table>
+    <thead>
+        <tr>
+            <th>Batch</th>
+            <th>Product</th>
+            <th>Test</th>
+            <th>Creation date</th>
+            <th>Analysed</th>
+            <th>Result</th>
+            <th>Unit</th>
+            <th>Result date</th>
+            <th>Overdue</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in samples %}
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ product_link(s[1], s[10], s[11]) }}</td>
+            <td>{{ s[2] }}</td>
+            <td>{{ s[3] }}</td>
+            <td>{{ 'Yes' if s[4] == 1 else 'No' }}</td>
+            <td>{{ s[5] if s[5] is not none else '-' }}</td>
+            <td>{{ s[6] }}</td>
+            <td>{{ s[7] if s[7] is not none else '-' }}</td>
+            <td class = '{{ "overdue" if s[9] == "Overdue" else "late" if s[9] == "Late" 
+            else ""}}'>{{ s[9] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<div class = 'pagination'>
+    Page  {{ page }} of {{ total_pages }}
+</div>
+
+<div class = 'pagination'>
+{% if page > 1 %}
+    <a href = "{{ url_for('client', client_id=client_id, page=page-1, batch=batch) }}" 
+    class = 'btn'>
+        Previous</a>
+{% endif %}
+
+{% if page < total_pages %}
+    <a href = "{{ url_for('client', client_id=client_id, page=page+1, batch=batch) }}" 
+    class = 'btn'>
+        Next</a>
+{% endif %}
+
+</div>
+
+{% else %}
+<p> No samples found :( </p>
+{% endif %}
+
+
+{% endblock %}

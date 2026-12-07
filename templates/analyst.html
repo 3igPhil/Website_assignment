@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import product_link %}
+
+{% block title %}Analyst{% endblock %}
+
+{% block content %}
+
+<h1>{{ person[0] }} {{ person[1] }}</h1>
+
+
+<div class = 'chart-medium'>
+<canvas id="testChart"></canvas></div>
+<script>
+    new Chart(document.getElementById('testChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ chart_months|tojson }},
+            datasets: [{
+                label: 'Samples',
+                data: {{ chart_samples|tojson }},
+                backgroundColor: '#0f4c5c'
+            }] 
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Montly measured samples',
+                    font: { size: 35, weight: 'bold' },
+                    color: '#0f4c5c'
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Month',
+                        font: {weight: 'bold'}
+                    },
+                    grid: {
+                        display: false,
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Analysed samples',
+                        font: {weight: 'bold'},
+                    },
+                    ticks: {
+                        stepSize: 1,
+                    },
+                    grid: {
+                        display: false,
+                    }
+                }
+            }
+            }
+        });
+</script>
+
+<h2>Open Samples assigned to you</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Batch</th>
+            <th>Product</th>
+            <th>Test</th>
+            <th>Creation date</th>
+            <th>Due date</th>
+            <th>Overdue</th>
+ 
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in open_samples %}
+
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ product_link(s[1], s[8], s[9]) }}</td>
+            <td>{{ s[2] }}</td>
+            <td>{{ s[3] }}</td>
+            <td>{{ s[6] }}</td>
+            <td class = "{{ 'overdue' if s[7] == 'Overdue' else 'late' if s[7] == 'Late' 
+            else '' }}">{{ s[7] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Open unassigned Samples</h2>
+{% if available %}
+<table>
+    <thead>
+        <tr>
+            <th>Batch</th>
+            <th>Product</th>
+            <th>Test</th>
+            <th>Creation date</th>
+            <th>Due date</th>
+            <th>Overdue</th>
+ 
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in available %}
+
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ product_link(s[1], s[6], s[7]) }}</td>
+            <td>{{ s[2] }}</td>
+            <td>{{ s[3] }}</td>
+            <td>{{ s[4] }}</td>
+            <td class = "{{ 'overdue' if s[5] == 'Overdue' else '' }}">{{ s[5] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% else %} <h3>No Unassigned Samples in your lab</h3>
+{% endif %}
+
+
+
+<h2 id="analysed">Analysed Samples</h2>
+
+<div class="toolbar">
+<form action="{{ url_for('analyst', analyst_id = analyst_id) }}#analysed" method="get">
+    <input type="text" name="search" placeholder="Batch or sample number" value="{{ search }}">
+    <button type="submit">Search</button>
+</form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Sample_ID</th>
+            <th>Batch</th>
+            <th>Product</th>
+            <th>Test</th>
+            <th>Creation date</th>
+            <th>Result</th>
+            <th>Unit</th>
+            <th>Result date</th>
+            <th>Overdue</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in done %}
+        <tr>
+            <td>{{ s[12] }}</td>
+            <td>{{ s[0] }}</td>
+            <td>{{ product_link(s[1], s[10], s[11]) }}</td>
+            <td>{{ s[2] }}</td>
+            <td>{{ s[3] }}</td>
+            <td>{{ s[5] if s[5] is not none else '-' }}</td>
+            <td>{{ s[6] }}</td>
+            <td>{{ s[7] if s[7] is not none else '-' }}</td>
+            <td class = "{{ 'overdue' if s[9] == 'Overdue' else 'late' if s[9] == 'Late' 
+            else '' }}">{{ s[9] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class = 'pagination'>
+    Page  {{ page }} of {{ total_pages }}
+</div>
+
+<div class = 'pagination'>
+{% if page > 1 %}
+    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page-1, search=search) 
+}}#analysed" class = 'btn'>
+        Previous</a>
+{% endif %}
+
+{% if page < total_pages %}
+    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page+1, search=search) 
+}}#analysed" class = 'btn'>
+        Next</a>
+{% endif %}
+
+</div>
+
+<h2>Tests you are qualified for</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Test</th>
+            <th>URL to test</th>
+ 
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in qualified %}
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td><a href = '{{ s[1] }}' target = '_blank' rel = 'noopener'>Reference</a></td>
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+{% endblock %}

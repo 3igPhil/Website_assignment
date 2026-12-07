@@ -1,0 +1,13 @@
+{% macro product_link(name, cid, sid) %}
+
+{% if cid %}
+        <a href="https://pubchem.ncbi.nlm.nih.gov/compound/{{ cid }}" 
+        target="_blank" rel="noopener">{{ name }}</a>
+    {% elif sid %}
+        <a href="https://pubchem.ncbi.nlm.nih.gov/substance/{{ sid }}" 
+        target="_blank" rel="noopener">{{ name }}</a>
+    {% else %}
+        {{ name or '-' }}
+{% endif %}
+
+{% endmacro %}

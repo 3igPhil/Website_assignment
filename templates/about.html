@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<h1>About this application</h1>
+
+<div class="intro">
+    <p>
+        This web application is a sample tracking system for the quality control (QC)
+        of a pharmaceutical company. Production sites send samples of their batches to
+        the QC laboratories, where analysts test them with defined methods, for example
+        HPLC purity, residual solvents by GC or ELISA for immunoglobulins.
+        The application shows who sent which sample, which test is required,
+        who analyses it, whether it is finished in time and what the result is.
+    </p>
+
+    <h2>Who uses it?</h2>
+    <ul>
+        <li><strong>Clients</strong> (employees of production, R&amp;D or other departments)
+            follow the status and results of the samples they have sent.</li>
+        <li><strong>Analysts</strong> see their open work, samples in their laboratory that
+            still need an analyst, their finished analyses and the tests they are
+            qualified for.</li>
+        <li>Everyone can browse the complete sample list and check the overall
+            laboratory performance on the start page.</li>
+    </ul>
+
+    <h2>Data and external sources</h2>
+    <p>
+        The data is stored in a MySQL database (employees, sites, departments, tests,
+        qualifications, products and samples). Products are linked to their entries in
+        <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a>,
+        and each test method is linked to a scientific reference (MeSH, ICH guidelines).
+    </p>
+
+    <h2>Technology</h2>
+    <ul>
+        <li>Python with the web framework Flask and Jinja templates</li>
+        <li>MySQL database, accessed with a read-only technical user</li>
+        <li>Chart.js for the charts</li>
+        <li>REST API with JSON output (see the <a href="{{ url_for('help') }}">Help</a> page)</li>
+    </ul>
+
+    <p class="note">
+        This application was created as a project for the Databases course of the
+        Master's programme at FHNW (2026). All persons, batches and results are
+        fictitious and generated for demonstration purposes only.
+    </p>
+</div>
+
+{% endblock %}

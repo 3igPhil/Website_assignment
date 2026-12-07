@@ -1,0 +1,224 @@
+/* ---------- color concept ----------
+   one main color (dark teal) + light neutral greys + one signal color (red) */
+:root {
+    --primary:      #0f4c5c;   /* dark teal: header, table header, headings */
+    --primary-soft: #d7ecef;   /* light teal: hover */
+    --accent:       #0f766e;   /* links on the page */
+    --background:   #f4f7f8;   /* page background (light grey) */
+    --surface:      #ffffff;   /* content area (white) */
+    --stripe:       #f0f5f6;   /* zebra stripes */
+    --border:       #d0dde0;   /* table lines */
+    --text:         #1f2d33;   /* normal text (almost black) */
+    --danger:       #c0392b;   /* overdue */
+    --late:         #d35400;
+    --muted:        grey;
+
+}
+
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: var(--surface);
+    overflow-x: auto;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: var(--background);
+    color: var(--text);
+}
+
+header {
+    background-color: var(--primary);
+    padding: 10px 15px;
+}
+
+h1, h2 {
+    color: var(--primary);
+}
+
+h3 {
+    color: var(--primary);
+    text-align: center;
+}
+
+main a {
+    color: var(--accent);
+}
+
+footer {
+    text-align: center;
+    font-size: smaller;
+    color: var(--muted);
+    padding: 10px 15px;
+}
+
+button {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+}
+
+select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    min-width: 250px;
+}
+
+nav a {
+    margin: 0;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 6px 10px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    }
+
+th {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+    background-color: var(--primary);
+    color: white;
+}
+
+td {
+    text-align: left;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--stripe);
+}
+
+tbody tr:hover {
+    background-color: var(--primary-soft);
+}
+
+.overdue {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.late {
+    color: var(--late);
+    font-weight: bold;
+}
+
+.btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background-color: var(--accent);
+}
+
+.role-choice {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.btn.active {
+    background-color: var(--accent);
+    outline: 3px solid var(--primary-soft);
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+}
+
+.stat {
+    flex: 1;
+    background-color: var(--stripe);
+    border-left: 4px solid var(--primary);
+    padding: 15px;
+}
+
+.stat.danger {
+    border-left: 4px solid var(--danger);
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.stat-label {
+    color: var(--muted);
+}
+
+.chart-small {
+    max-width: 350px;
+    margin: 0 auto;
+}
+
+.chart-medium {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.pagination {
+    margin-top: 15px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+}
+
+/* text pages (about, help, contact) */
+code {
+    font-family: Consolas, monospace;
+    background-color: var(--stripe);
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.intro {
+    max-width: 800px;
+    line-height: 1.5;
+}
+
+.note {
+    background-color: var(--stripe);
+    border-left: 4px solid var(--accent);
+    padding: 10px 15px;
+}
+
+.centered {
+    justify-content: center;
+}
+
+.centered-form {
+    text-align: center;
+}

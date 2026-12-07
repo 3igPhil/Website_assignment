@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Help{% endblock %}
+
+{% block content %}
+
+<h1>Help</h1>
+
+<div class="intro">
+    <h2>How to use the application</h2>
+    <ol>
+        <li>On the <a href="{{ url_for('home') }}">start page</a>, choose whether you are a
+            <strong>client</strong> or an <strong>analyst</strong>.</li>
+        <li>Select your name in the dropdown and click <strong>GO</strong>.</li>
+        <li><strong>Clients</strong> see a chart with the state of their samples and a table
+            with all their samples. Use the search field to find a specific batch.</li>
+        <li><strong>Analysts</strong> see their analyses per month, the open samples assigned
+            to them, unassigned samples in their laboratory they could take over, their
+            analysed samples (with search) and the tests they are qualified for.</li>
+        <li>The page <a href="{{ url_for('all_samples') }}">All samples</a> lists every sample.
+            Search by batch or sample number and filter with the buttons
+            <em>Open</em>, <em>Analysed</em> and <em>Overdue</em>. Click an active button
+            again to remove the filter.</li>
+        <li>Long tables are split into pages of 20 rows. Use <strong>Previous</strong> and
+            <strong>Next</strong> below the table.</li>
+    </ol>
+
+    <h2>Status and deadlines</h2>
+    <p>Every sample must be analysed within 14 days after it was registered (due date).</p>
+    <ul>
+        <li><strong>Open:</strong> not analysed yet, the due date has not passed.</li>
+        <li><span class="overdue">Overdue</span>: not analysed yet, the due date has passed.</li>
+        <li><span class="late">Late</span>: analysed, but the result was reported after the due date.</li>
+        <li><strong>Analysed:</strong> the result is available.</li>
+    </ul>
+    <p>Product names link to PubChem, test names on the analyst page link to a scientific reference.</p>
+
+    <h2>REST API</h2>
+    <p>
+        Other programs (for example a production system that checks a batch before release)
+        can read the data as JSON. All endpoints are read-only and use the HTTP method GET.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Endpoint</th>
+                <th>Returns</th>
+                <th>Example</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>/api/stats</code></td>
+                <td>Key figures of the laboratory (as on the start page)</td>
+                <td><a href="{{ url_for('api_stats') }}">try it</a></td>
+            </tr>
+            <tr>
+                <td><code>/api/tests</code></td>
+                <td>All test methods with limit of quantification, unit and reference link</td>
+                <td><a href="{{ url_for('api_tests') }}">try it</a></td>
+            </tr>
+            <tr>
+                <td><code>/api/batches/&lt;batch_no&gt;</code></td>
+                <td>All samples of one batch and <code>all_analysed</code> (true when every
+                    sample is analysed). Unknown batch: error 404.</td>
+                <td><a href="{{ url_for('api_batch', batch_no='IG-26001') }}">try it</a></td>
+            </tr>
+            <tr>
+                <td><code>/api/samples</code></td>
+                <td>All samples. Optional filter <code>?status=open</code>,
+                    <code>overdue</code> or <code>analysed</code>. Unknown status: error 400.</td>
+                <td><a href="{{ url_for('api_status', status='overdue') }}">try it</a></td>
+            </tr>
+        </tbody>
+    </table>
+    <p>Example in PowerShell: <code>Invoke-RestMethod http://127.0.0.1:5000/api/stats</code></p>
+</div>
+
+{% endblock %}

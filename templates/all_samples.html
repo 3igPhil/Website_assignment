@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import product_link %}
+
+{% block title %}All samples{% endblock %}
+
+{% block content %}
+
+
+<h1>Registered Samples</h1>
+
+<div class = 'toolbar'>
+<form action="{{ url_for('all_samples') }}" method="get">
+    <input type="text" name="batch" placeholder="Batch or Sample number" value="{{ batch }}">
+    <button type="submit">Search</button>
+    <input type = 'hidden' name = 'status' value = '{{ status }}'>
+</form>
+
+<div class = 'role-choice'>
+    <a class = 'btn {{ "active" if status == "open" else ""}}' 
+    href = "{{ url_for('all_samples',status = None if status == 'open' else 'open', 
+    batch = batch) }}">Open</a>
+    <a class = 'btn {{ "active" if status == "analysed" else ""}}' 
+    href = "{{ url_for('all_samples',status = None if status == 'analysed' else 'analysed', 
+    batch = batch) }}">Analysed</a>
+    <a class = 'btn {{ "active" if status == "overdue" else ""}}' 
+    href = "{{ url_for('all_samples',status = None if status == 'overdue' else 'overdue', 
+    batch = batch) }}">Overdue</a>    
+</div>
+</div>
+
+
+{% if samples %}
+<table>
+    <thead>
+        <tr>
+            <th>Sample ID</th>
+            <th>Batch</th>
+            <th>Product</th>
+            <th>Test</th>
+            <th>Client</th>
+            <th>Analyst</th>
+            <th>Creation date</th>
+            <th>Due date</th>
+            <th>Result</th>
+            <th>Unit</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in samples %}
+        <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ s[1] }}</td>
+            <td>{{ product_link(s[2], s[12], s[13]) }}</td>
+            <td>{{ s[3] }}</td>
+            <td>{{ s[4] }}</td>
+            <td>{{ s[5] or '-' }}</td>
+            <td>{{ s[6] }}</td>
+            <td>{{ s[7] }}</td>
+            <td>{{ s[9] or '-' }}</td>
+            <td>{{ s[10] }}</td>
+            <td class = '{{ "overdue" if s[8] == "overdue" 
+            else ""}}'>{{ s[8] or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<div class = 'pagination'>
+    Page  {{ page }} of {{ total_pages }}
+</div>
+
+<div class = 'pagination'>
+{% if page > 1 %}
+    <a href = "{{ url_for('all_samples',status=status, page=page-1, batch=batch) }}" 
+    class = 'btn'>
+        Previous</a>
+{% endif %}
+
+{% if page < total_pages %}
+    <a href = "{{ url_for('all_samples',status=status, page=page+1, batch=batch) }}" 
+    class = 'btn'>
+        Next</a>
+{% endif %}
+
+</div>
+
+{% else %}
+<p> No samples found :( </p>
+{% endif %}
+
+
+{% endblock %}

@@ -1,0 +1,96 @@
+
+{% extends 'base.html' %}
+
+{% block title %}QC Sample Tracker{% endblock %}
+
+{% block content %}
+
+<h1>QC Sample Tracker</h1>
+<p class="intro">
+    Welcome to the sample tracking system of our quality control laboratories.
+    Production and development teams send samples of their batches to QC, where
+    qualified analysts test them. Choose your role below to follow your samples
+    as a client or to see your workload as an analyst. The overview shows the
+    current performance of all laboratories.
+</p>
+
+
+
+<h2>Current laboratory performance</h2>
+<div class = 'stats'>
+    <div class = 'stat'>
+        <div class = 'stat-value'>{{ samples_total }}</div>
+        <div class = 'stat-label'>Total samples</div>
+    </div>
+    <div class = 'stat'>
+        <div class = 'stat-value'>{{ samples_open }}</div>
+        <div class = 'stat-label'>Open samples</div>
+    </div>
+    <div class = 'stat danger'>
+        <div class = 'stat-value'>{{ samples_overdue }}</div>
+        <div class = 'stat-label'>Overdue Samples</div>
+    </div>
+    <div class = 'stat'>
+        <div class = 'stat-value'>{{ samples_avg_turnaround }} days</div>
+        <div class = 'stat-label'>Average turnaround</div>
+    </div>
+    <div class = 'stat'>
+        <div class = 'stat-value'>{{ samples_analysed_intime }} %</div>
+        <div class = 'stat-label'>Analysed in time</div>
+    </div>
+</div>
+
+<div class = 'role-choice centered'>
+    <a class="btn {{ 'active' if role == 'client' else '' }}"
+    href = '{{ url_for("home", role = "client") }}'>I'm a client</a>
+    <a class="btn {{ 'active' if role == 'analyst' else '' }}"
+    href = '{{ url_for("home", role = "analyst") }}'>I'm an analyst</a>
+</div>
+
+{% if role %}
+<form class = centered-form action = "{{ url_for('select') }}">
+    <select name = 'person_id'>
+        {% for p in people %}
+            <option value="{{ p[0] }}">{{ p[1] }} {{ p[2]}}</option>
+        {% endfor %}
+
+    </select>
+    <input type="hidden" name="role" value="{{ role }}">
+    <button type = 'submit'>GO</button>
+</form>
+{% endif %}
+
+
+<canvas id="testChart"></canvas>
+<script>
+    new Chart(document.getElementById('testChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|tojson }},
+            datasets: [{
+                label: 'Registered',
+                data: {{ chart_values|tojson }},
+                backgroundColor: '#0f4c5c'
+            },{
+                label: 'Analysed',
+                data: {{ chart_analysed|tojson}},
+                backgroundColor: '#7fb3db'
+            }] 
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: true
+                },
+                title: {
+                    display: true,
+                    text: 'Samples per test',
+                    font: { size: 24, weight: 'bold' },
+                    color: '#0f4c5c'
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}
