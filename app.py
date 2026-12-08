@@ -25,6 +25,20 @@ for i in range(12):
         year -= 1
 chart_months.reverse()
 
+sort_columns = {
+    'sample' : 's.sample_id',
+    'batch' : 's.batch_no',
+    'product' : 'p.name',
+    'test' : 't.name_long',
+    'client' : 'c.surname',
+    'analyst' : 'a.surname',
+    'due_date' : 's.due_date',
+    'result' : 's.result_value',
+    'unit' : 't.lloq_unit',
+    'status' : 'status',
+    'creation' : 's.creation_date'}
+
+
 
 @app.route('/')
 @app.route('/home')
@@ -312,6 +326,14 @@ def all_samples():
 
     status = request.args.get('status') or ''
 
+    sort = request.args.get('sort', 'created')
+    if sort not in sort_columns:
+        sort = 'created'
+    
+    direction = request.args.get('dir', 'desc')
+    if direction not in ('asc', 'desc'):
+        direction = 'desc'
+
 
     joins = '''from sample as s
         left join product as p on s.product_id = p.product_id
@@ -344,8 +366,8 @@ def all_samples():
                         end as status,
                         s.result_value, t.lloq_unit as unit, s.result_date, p.pubchem_cid,
                         p.pubchem_sid '''
-                    + joins + where + '''
-                    order by s.creation_date desc
+                    + joins + where + ' order by ' + sort_columns[sort] + ' ' + direction \
+                    + ', s.sample_id' + '''
                     limit %s offset %s
                     ''', ('%' + search + '%', per_page, (page - 1) * per_page))
 
@@ -355,7 +377,8 @@ def all_samples():
     connection.close()
 
     return render_template('all_samples.html', samples = samples, page = page, 
-                           total_pages = total_pages, search = search, status = status)
+                           total_pages = total_pages, search = search, status = status,
+                           sort = sort, dir = direction)
 
 
 

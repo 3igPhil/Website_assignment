@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import product_link %}
+{% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}All samples{% endblock %}
 
@@ -13,18 +13,20 @@
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
     <button type="submit">Search</button>
     <input type = 'hidden' name = 'status' value = '{{ status }}'>
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="dir" value="{{ dir }}">
 </form>
 
 <div class = 'role-choice'>
     <a class = 'btn {{ "active" if status == "open" else ""}}' 
     href = "{{ url_for('all_samples',status = None if status == 'open' else 'open', 
-    search = search) }}">Open</a>
+    search = search, sort=sort, dir=dir) }}">Open</a>
     <a class = 'btn {{ "active" if status == "analysed" else ""}}' 
     href = "{{ url_for('all_samples',status = None if status == 'analysed' else 'analysed', 
-    search = search) }}">Analysed</a>
+    search = search, sort=sort, dir=dir) }}">Analysed</a>
     <a class = 'btn {{ "active" if status == "overdue" else ""}}' 
     href = "{{ url_for('all_samples',status = None if status == 'overdue' else 'overdue', 
-    search = search) }}">Overdue</a>    
+    search = search, sort=sort, dir=dir) }}">Overdue</a>    
 </div>
 </div>
 
@@ -33,17 +35,17 @@
 <table>
     <thead>
         <tr>
-            <th>Sample ID</th>
-            <th>Batch</th>
-            <th>Product</th>
-            <th>Test</th>
-            <th>Client</th>
-            <th>Analyst</th>
-            <th>Creation date</th>
-            <th>Due date</th>
-            <th>Result</th>
-            <th>Unit</th>
-            <th>Status</th>
+            {{ sort_th('Sample ID', 'sample') }}
+            {{ sort_th('Batch', 'batch') }}
+            {{ sort_th('Product', 'product') }}
+            {{ sort_th('Test', 'test') }}
+            {{ sort_th('Client', 'client') }}
+            {{ sort_th('Analyst', 'analyst') }}
+            {{ sort_th('Creation date', 'creation') }}
+            {{ sort_th('Due date', 'due_date') }}
+            {{ sort_th('Result', 'result') }}
+            {{ sort_th('Unit', 'unit') }}
+            {{ sort_th('Status', 'status') }}
         </tr>
     </thead>
     <tbody>
@@ -73,13 +75,15 @@
 
 <div class = 'pagination'>
 {% if page > 1 %}
-    <a href = "{{ url_for('all_samples',status=status, page=page-1, search=search) }}" 
+    <a href = "{{ url_for('all_samples',status=status, page=page-1, search=search, 
+    sort=sort, dir=dir) }}" 
     class = 'btn'>
         Previous</a>
 {% endif %}
 
 {% if page < total_pages %}
-    <a href = "{{ url_for('all_samples',status=status, page=page+1, search=search) }}" 
+    <a href = "{{ url_for('all_samples',status=status, page=page+1, search=search,
+    sort=sort, dir=dir) }}" 
     class = 'btn'>
         Next</a>
 {% endif %}

@@ -11,3 +11,10 @@
 {% endif %}
 
 {% endmacro %}
+
+{% macro sort_th(label, key) %}
+<th><a href="{{ url_for('all_samples', sort=key,
+        dir='desc' if sort == key and dir == 'asc' else 'asc',
+        search=search, status=status) }}">{{ label }}{% if sort == key %}
+        {{ ' ▲' if dir == 'asc' else ' ▼' }}{% endif %}</a></th>
+{% endmacro %}

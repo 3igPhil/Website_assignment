@@ -222,3 +222,8 @@ code {
 .centered-form {
     text-align: center;
 }
+
+th a {
+    color: white;
+    text-decoration: none;
+}
