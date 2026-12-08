@@ -40,6 +40,7 @@
 
 
 <h1>Registered Samples</h1>
+<div id="table-area">
 <div class = 'toolbar'>
 <form action="{{ url_for('client', client_id = client_id) }}" method="get">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
@@ -104,9 +105,10 @@
 
 </div>
 
+
 {% else %}
 <p> No samples found :( </p>
 {% endif %}
-
+</div>
 
 {% endblock %}

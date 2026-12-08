@@ -40,6 +40,8 @@
     </div>
 </div>
 
+<div id="table-area">
+
 <div class = 'role-choice centered'>
     <a class="btn {{ 'active' if role == 'client' else '' }}"
     href = '{{ url_for("home", role = "client") }}'>I'm a client</a>
@@ -48,7 +50,7 @@
 </div>
 
 {% if role %}
-<form class = centered-form action = "{{ url_for('select') }}">
+<form class = centered-form action = "{{ url_for('select') }}" data-reload>
     <select name = 'person_id'>
         {% for p in people %}
             <option value="{{ p[0] }}">{{ p[1] }} {{ p[2]}}</option>
@@ -59,7 +61,7 @@
     <button type = 'submit'>GO</button>
 </form>
 {% endif %}
-
+</div>
 
 <canvas id="testChart"></canvas>
 <script>
