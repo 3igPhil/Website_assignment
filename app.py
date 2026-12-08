@@ -36,7 +36,9 @@ sort_columns = {
     'result' : 's.result_value',
     'unit' : 't.lloq_unit',
     'status' : 'status',
-    'creation' : 's.creation_date'}
+    'creation' : 's.creation_date',
+    'result_date' : 's.result_date',
+    'analysed' : 's.analysed'}
 
 
 
@@ -149,6 +151,14 @@ def client(client_id):
     page = request.args.get('page', 1, type = int)
     per_page = 20
 
+    sort = request.args.get('sort', 'creation')
+    if sort not in sort_columns or sort in ('client', 'analyst'):
+        sort = 'creation'
+    
+    direction = request.args.get('dir', 'desc')
+    if direction not in ('asc', 'desc'):
+        direction = 'desc'
+
     cursor.execute('''
                     select count(*)
                     from sample as s
@@ -169,16 +179,17 @@ def client(client_id):
                         when s.analysed = 0 and s.due_date < curdate() then 'Overdue'
                         when s.result_date > s.due_date then 'Late'
                         else '-'
-                    end as overdue, p.pubchem_cid, p.pubchem_sid
+                    end as status, p.pubchem_cid, p.pubchem_sid
                     from sample as s
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
                     where s.client_id = %s
                     and concat_ws(' ', s.batch_no, p.name, t.name_long, s.creation_date,
-                        s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
-                    order by s.creation_date desc
-                    limit %s offset %s;
-                    ''', (client_id, '%' + search + '%', per_page, (page - 1) * per_page))
+                        s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s'''
+                    + ' order by ' + sort_columns[sort] + ' ' + direction \
+                                        + ', s.sample_id' +
+                    ' limit %s offset %s;'
+                    , (client_id, '%' + search + '%', per_page, (page - 1) * per_page))
     samples = cursor.fetchall()
 
     cursor.execute('''
@@ -200,7 +211,8 @@ def client(client_id):
     #loading the client page for the choosen client by providing name and surname
     return render_template('client.html', person = person, samples = samples, 
                            client_id = client_id, search = search, status = status, 
-                           chart_labels = chart_labels, page = page, total_pages = total_pages)
+                           chart_labels = chart_labels, page = page, total_pages = total_pages,
+                           sort = sort, dir = direction)
 
 @app.route('/analyst/<int:analyst_id>')
 def analyst(analyst_id):
@@ -214,6 +226,14 @@ def analyst(analyst_id):
     page = request.args.get('page', 1, type = int)
     per_page = 20
     search = request.args.get('search') or ''
+
+    sort = request.args.get('sort', 'creation')
+    if sort not in sort_columns or sort in ('client', 'analyst'):
+        sort = 'creation'
+    
+    direction = request.args.get('dir', 'desc')
+    if direction not in ('asc', 'desc'):
+        direction = 'desc'
 
     cursor.execute('''
                     select count(*)
@@ -235,15 +255,16 @@ def analyst(analyst_id):
                         when s.analysed = 0 and s.due_date < curdate() then 'Overdue'
                         when s.result_date > s.due_date then 'Late'
                         else '-'
-                    end as overdue, p.pubchem_cid, p.pubchem_sid, s.sample_id
+                    end as status, p.pubchem_cid, p.pubchem_sid, s.sample_id
                     from sample as s
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
                     where s.analyst_id = %s and s.analysed = 1
                         and concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long, s.creation_date,
-                            s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
-                    order by s.result_date desc
-                    limit %s offset %s''', (analyst_id,'%' + search + '%',  
+                            s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s'''
+                    + ' order by ' + sort_columns[sort] + ' ' + direction \
+                    + ', s.sample_id' +
+                    ' limit %s offset %s', (analyst_id,'%' + search + '%',  
                                             per_page, (page - 1) * per_page))
     done = cursor.fetchall()
 
@@ -253,7 +274,7 @@ def analyst(analyst_id):
                         when s.analysed = 0 and s.due_date < curdate() then 'Overdue'
                         when s.result_date > s.due_date then 'Late'
                         else '-'
-                    end as overdue, p.pubchem_cid, p.pubchem_sid
+                    end as status, p.pubchem_cid, p.pubchem_sid
                     from sample as s
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
@@ -272,7 +293,7 @@ def analyst(analyst_id):
         case
             when s.due_date < curdate() then 'Overdue'
             else '-'
-        end as overdue,
+        end as status,
         p.pubchem_cid, p.pubchem_sid
     from sample as s
     left join product as p on s.product_id = p.product_id
@@ -311,7 +332,8 @@ def analyst(analyst_id):
                            open_samples = open_samples, qualified = qualified,
                             chart_months = chart_months, chart_samples = chart_samples,
                              available = available, page = page, total_pages = total_pages, 
-                             analyst_id = analyst_id, search = search)
+                             analyst_id = analyst_id, search = search, sort = sort,
+                             dir = direction)
 
 @app.route('/samples')
 def all_samples():
@@ -326,9 +348,9 @@ def all_samples():
 
     status = request.args.get('status') or ''
 
-    sort = request.args.get('sort', 'created')
+    sort = request.args.get('sort', 'creation')
     if sort not in sort_columns:
-        sort = 'created'
+        sort = 'creation'
     
     direction = request.args.get('dir', 'desc')
     if direction not in ('asc', 'desc'):

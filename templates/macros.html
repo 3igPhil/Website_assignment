@@ -12,9 +12,12 @@
 
 {% endmacro %}
 
-{% macro sort_th(label, key) %}
-<th><a href="{{ url_for('all_samples', sort=key,
+{% macro sort_th(label, key, status=None, anchor='') %}
+<th><a href="{{ url_for(request.endpoint,
+        sort=key,
         dir='desc' if sort == key and dir == 'asc' else 'asc',
-        search=search, status=status) }}">{{ label }}{% if sort == key %}
+        search=search,
+        status=status,
+        **request.view_args) }}{{ anchor }}">{{ label }}{% if sort == key -%}
         {{ ' ▲' if dir == 'asc' else ' ▼' }}{% endif %}</a></th>
 {% endmacro %}

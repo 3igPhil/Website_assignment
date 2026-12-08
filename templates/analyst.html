@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import product_link %}
+{% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}Analyst{% endblock %}
 
@@ -71,7 +71,7 @@
             <th>Test</th>
             <th>Creation date</th>
             <th>Due date</th>
-            <th>Overdue</th>
+            <th>Status</th>
  
         </tr>
     </thead>
@@ -101,7 +101,7 @@
             <th>Test</th>
             <th>Creation date</th>
             <th>Due date</th>
-            <th>Overdue</th>
+            <th>Status</th>
  
         </tr>
     </thead>
@@ -128,8 +128,11 @@
 <h2 id="analysed">Analysed Samples</h2>
 
 <div class="toolbar">
-<form action="{{ url_for('analyst', analyst_id = analyst_id) }}#analysed" method="get">
+<form action="{{ url_for('analyst', analyst_id = analyst_id, sort=sort, dir=dir) }}\
+                #analysed" method="get">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="dir" value="{{ dir }}">
     <button type="submit">Search</button>
 </form>
 </div>
@@ -137,15 +140,15 @@
 <table>
     <thead>
         <tr>
-            <th>Sample_ID</th>
-            <th>Batch</th>
-            <th>Product</th>
-            <th>Test</th>
-            <th>Creation date</th>
-            <th>Result</th>
-            <th>Unit</th>
-            <th>Result date</th>
-            <th>Overdue</th>
+            {{ sort_th('Sample ID', 'sample', anchor='#analysed') }}
+            {{ sort_th('Batch', 'batch', anchor='#analysed') }}
+            {{ sort_th('Product', 'product', anchor='#analysed') }}
+            {{ sort_th('Test', 'test', anchor='#analysed') }}
+            {{ sort_th('Creation date', 'creation', anchor='#analysed') }}
+            {{ sort_th('Result', 'result', anchor='#analysed') }}
+            {{ sort_th('Unit', 'unit', anchor='#analysed') }}
+            {{ sort_th('Result date', 'result_date', anchor='#analysed') }}
+            {{ sort_th('Status', 'status', anchor='#analysed') }}
         </tr>
     </thead>
     <tbody>
@@ -172,14 +175,14 @@
 
 <div class = 'pagination'>
 {% if page > 1 %}
-    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page-1, search=search) 
-}}#analysed" class = 'btn'>
+    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page-1, search=search,
+     sort=sort, dir=dir) }}#analysed" class = 'btn'>
         Previous</a>
 {% endif %}
 
 {% if page < total_pages %}
-    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page+1, search=search) 
-}}#analysed" class = 'btn'>
+    <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page+1, search=search, 
+    sort=sort, dir=dir) }}#analysed" class = 'btn'>
         Next</a>
 {% endif %}
 

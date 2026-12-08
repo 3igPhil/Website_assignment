@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import product_link %}
+{% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}Client{% endblock %}
 
@@ -43,6 +43,8 @@
 <div class = 'toolbar'>
 <form action="{{ url_for('client', client_id = client_id) }}" method="get">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="dir" value="{{ dir }}">
     <button type="submit">Search</button>
 </form>
 </div>
@@ -51,15 +53,15 @@
 <table>
     <thead>
         <tr>
-            <th>Batch</th>
-            <th>Product</th>
-            <th>Test</th>
-            <th>Creation date</th>
-            <th>Analysed</th>
-            <th>Result</th>
-            <th>Unit</th>
-            <th>Result date</th>
-            <th>Overdue</th>
+            {{ sort_th('Batch', 'batch') }}
+            {{ sort_th('Product', 'product') }}
+            {{ sort_th('Test', 'test') }}
+            {{ sort_th('Creation date', 'creation') }}
+            {{ sort_th('Analysed', 'analysed') }}
+            {{ sort_th('Result', 'result') }}
+            {{ sort_th('Unit', 'unit') }}
+            {{ sort_th('Result date', 'result_date') }}
+            {{ sort_th('Status', 'status') }}
         </tr>
     </thead>
     <tbody>
@@ -87,13 +89,15 @@
 
 <div class = 'pagination'>
 {% if page > 1 %}
-    <a href = "{{ url_for('client', client_id=client_id, page=page-1, search=search) }}" 
+    <a href = "{{ url_for('client', client_id=client_id, page=page-1, search=search,
+    sort = sort, dir = dir) }}" 
     class = 'btn'>
         Previous</a>
 {% endif %}
 
 {% if page < total_pages %}
-    <a href = "{{ url_for('client', client_id=client_id, page=page+1, search=search) }}" 
+    <a href = "{{ url_for('client', client_id=client_id, page=page+1, search=search,
+    sort = sort, dir = dir) }}" 
     class = 'btn'>
         Next</a>
 {% endif %}
