@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{# importing the macros for PubChem links and sortable headers, 'with context' so they can use sort, dir and search #}
 {% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}Analyst{% endblock %}
@@ -8,6 +9,7 @@
 <h1>{{ person[0] }} {{ person[1] }}</h1>
 
 
+{# Bar chart with the analysed samples per month of the last 12 months #}
 <div class = 'chart-medium'>
 <canvas id="testChart"></canvas></div>
 <script>
@@ -62,6 +64,7 @@
         });
 </script>
 
+{# Open samples assigned to this analyst, sorted by due date (short list, no pagination) #}
 <h2>Open Samples assigned to you</h2>
 <table>
     <thead>
@@ -91,6 +94,7 @@
     </tbody>
 </table>
 
+{# Samples without analyst in the lab of this analyst, only for tests the analyst is qualified for #}
 <h2>Open unassigned Samples</h2>
 {% if available %}
 <table>
@@ -125,12 +129,15 @@
 
 
 
+{# id="analysed" is the anchor, so after searching/sorting the page jumps back to this table #}
 <h2 id="analysed">Analysed Samples</h2>
 
+{# table-area: only this part is replaced by table.js when searching, sorting or changing the page #}
 <div id="table-area">
 <div class="toolbar">
 <form action="{{ url_for('analyst', analyst_id=analyst_id) }}#analysed">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
+    {# hidden fields keep the current sorting when a new search is done #}
     <input type="hidden" name="sort" value="{{ sort }}">
     <input type="hidden" name="dir" value="{{ dir }}">
     <button type="submit">Search</button>
@@ -140,6 +147,7 @@
 <table>
     <thead>
         <tr>
+            {# anchor='#analysed' is added to the links of the headers #}
             {{ sort_th('Sample ID', 'sample', anchor='#analysed') }}
             {{ sort_th('Batch', 'batch', anchor='#analysed') }}
             {{ sort_th('Product', 'product', anchor='#analysed') }}
@@ -152,6 +160,7 @@
         </tr>
     </thead>
     <tbody>
+        {# s[12] is the sample_id, selected last in the SQL statement #}
         {% for s in done %}
         <tr>
             <td>{{ s[12] }}</td>
@@ -174,6 +183,7 @@
 </div>
 
 <div class = 'pagination'>
+{# Previous/Next buttons, search and sorting are passed along so they are kept on the other page #}
 {% if page > 1 %}
     <a href = "{{ url_for('analyst', analyst_id=analyst_id, page=page-1, search=search,
      sort=sort, dir=dir) }}#analysed" class = 'btn'>
@@ -190,6 +200,7 @@
 
 </div>
 
+{# Tests the analyst is qualified for with a link to the scientific reference #}
 <h2>Tests you are qualified for</h2>
 <table>
     <thead>

@@ -16,6 +16,7 @@
 
 
 
+{# Key figures of all labs, calculated with SQL in the home route #}
 <h2>Current laboratory performance</h2>
 <div class = 'stats'>
     <div class = 'stat'>
@@ -40,6 +41,7 @@
     </div>
 </div>
 
+{# table-area: replaced by table.js when choosing a role, so the chart is not loaded again #}
 <div id="table-area">
 
 <div class = 'role-choice centered'>
@@ -49,6 +51,8 @@
     href = '{{ url_for("home", role = "analyst") }}'>I'm an analyst</a>
 </div>
 
+{# when a role is chosen the dropdown with all active persons of this role is shown
+   data-reload: GO opens a new page, so table.js does a normal page load #}
 {% if role %}
 <form class = centered-form action = "{{ url_for('select') }}" data-reload>
     <select name = 'person_id'>
@@ -57,12 +61,14 @@
         {% endfor %}
 
     </select>
+    {# role is sent along so /select knows to which page it has to redirect #}
     <input type="hidden" name="role" value="{{ role }}">
     <button type = 'submit'>GO</button>
 </form>
 {% endif %}
 </div>
 
+{# Bar chart registered vs. analysed samples per test, tojson hands the Python lists to JavaScript #}
 <canvas id="testChart"></canvas>
 <script>
     new Chart(document.getElementById('testChart'), {

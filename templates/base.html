@@ -1,13 +1,16 @@
 <!DOCTYPE html>
+{# Base layout: every page extends this file and fills the blocks title and content #}
 <html>
 <head>
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{# Chart.js from CDN for the charts, table.js swaps only the table (defer = runs after the page is loaded) #}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='table.js') }}" defer></script>
 </head>
 <body>
     <header>
+{# Navigation bar on every page, url_for builds the links from the function names in app.py #}
         <nav>
 
             <a href = '{{ url_for("home") }}'>Home</a>
@@ -18,6 +21,7 @@
 
         </nav>
     </header>
+{# here the content of the single pages is inserted #}
     <main>{% block content %}{% endblock %}</main>
     <footer>
         <p>Database AS2026 </p>

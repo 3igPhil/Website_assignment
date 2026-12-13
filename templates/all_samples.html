@@ -1,22 +1,26 @@
 {% extends 'base.html' %}
+{# importing a macro wrote to make the link to outside databases (pubchem)#}
 {% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}All samples{% endblock %}
 
 {% block content %}
 
-
+{#Creating the table for all samples#}
 <h1>Registered Samples</h1>
+{# table-area: only this part is replaced by table.js when searching, sorting or changing the page #}
 <div id="table-area">
 <div class = 'toolbar'>
 <form action="{{ url_for('all_samples') }}" method="get">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
     <button type="submit">Search</button>
+    {# hidden fields keep the status filter and the sorting when a new search is done #}
     <input type = 'hidden' name = 'status' value = '{{ status }}'>
     <input type="hidden" name="sort" value="{{ sort }}">
     <input type="hidden" name="dir" value="{{ dir }}">
 </form>
 
+{# Status filter buttons, clicking the active button again removes the filter (status = None) #}
 <div class = 'role-choice'>
     <a class = 'btn {{ "active" if status == "open" else ""}}' 
     href = "{{ url_for('all_samples',status = None if status == 'open' else 'open', 
@@ -31,10 +35,12 @@
 </div>
 
 
+{# table only shown if the SQL statement returned samples, otherwise message at the end #}
 {% if samples %}
 <table>
     <thead>
         <tr>
+            {# status is passed to the macro so the filter is kept when sorting #}
             {{ sort_th('Sample ID', 'sample', status) }}
             {{ sort_th('Batch', 'batch', status) }}
             {{ sort_th('Product', 'product', status) }}
@@ -49,6 +55,7 @@
         </tr>
     </thead>
     <tbody>
+        {# one row per sample, or '-' shows a dash when the value is empty (NULL) #}
         {% for s in samples %}
         <tr>
             <td>{{ s[0] }}</td>
@@ -74,6 +81,7 @@
 </div>
 
 <div class = 'pagination'>
+{# Previous/Next buttons, status, search and sorting are passed along so they are kept on the other page #}
 {% if page > 1 %}
     <a href = "{{ url_for('all_samples',status=status, page=page-1, search=search, 
     sort=sort, dir=dir) }}" 

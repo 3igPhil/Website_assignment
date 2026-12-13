@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{# importing the macros for PubChem links and sortable headers, 'with context' so they can use sort, dir and search #}
 {% from 'macros.html' import product_link, sort_th with context %}
 
 {% block title %}Client{% endblock %}
@@ -7,6 +8,7 @@
 
 <h1>{{ person[0] }} {{ person[1] }}</h1>
 
+{# Doughnut chart with the state of all samples of this client (analysed, open, overdue) #}
 <div class = 'chart-small'>
 <canvas id="testChart"></canvas></div>
 <script>
@@ -40,16 +42,19 @@
 
 
 <h1>Registered Samples</h1>
+{# table-area: only this part is replaced by table.js when searching, sorting or changing the page #}
 <div id="table-area">
 <div class = 'toolbar'>
 <form action="{{ url_for('client', client_id = client_id) }}" method="get">
     <input type="text" name="search" placeholder="Search text" value="{{ search }}">
+    {# hidden fields keep the current sorting when a new search is done #}
     <input type="hidden" name="sort" value="{{ sort }}">
     <input type="hidden" name="dir" value="{{ dir }}">
     <button type="submit">Search</button>
 </form>
 </div>
 
+{# table only shown if the SQL statement returned samples, otherwise message at the end #}
 {% if samples %}
 <table>
     <thead>
@@ -66,6 +71,7 @@
         </tr>
     </thead>
     <tbody>
+        {# one row per sample, s[0], s[1]... are the columns in the order of the select statement #}
         {% for s in samples %}
         <tr>
             <td>{{ s[0] }}</td>
@@ -76,6 +82,7 @@
             <td>{{ s[5] if s[5] is not none else '-' }}</td>
             <td>{{ s[6] }}</td>
             <td>{{ s[7] if s[7] is not none else '-' }}</td>
+            {# status cell gets its colour through the CSS classes overdue and late #}
             <td class = '{{ "overdue" if s[9] == "Overdue" else "late" if s[9] == "Late" 
             else ""}}'>{{ s[9] }}</td>
         </tr>
@@ -89,6 +96,7 @@
 </div>
 
 <div class = 'pagination'>
+{# Previous/Next buttons, search and sorting are passed along so they are kept on the other page #}
 {% if page > 1 %}
     <a href = "{{ url_for('client', client_id=client_id, page=page-1, search=search,
     sort = sort, dir = dir) }}" 

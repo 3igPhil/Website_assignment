@@ -9,11 +9,13 @@ load_dotenv()
 
 app = Flask(__name__)
 
+# collecting the SQL-statements needed for status filtern in dict
 filters = {
         'open':     's.analysed = 0 and s.due_date >= curdate()',
         'overdue':  's.analysed = 0 and s.due_date < curdate()',
         'analysed': 's.analysed = 1'}
 
+# Dates, month and year needed for graph in analyst page
 today = date.today()
 year, month = today.year, today.month
 chart_months = []
@@ -25,6 +27,7 @@ for i in range(12):
         year -= 1
 chart_months.reverse()
 
+# Dict needed so choose column in SQL statement for ordering
 sort_columns = {
     'sample' : 's.sample_id',
     'batch' : 's.batch_no',
@@ -46,10 +49,10 @@ sort_columns = {
 @app.route('/home')
 
 def home():
-    #creating the connection
+    # creating the connection
     connection = get_db_connection()
 
-    #making some SQL statements
+    # making some SQL statements for the statistics on landing page
     cursor = connection.cursor()
     cursor.execute('select count(*) from sample')
     samples_total = cursor.fetchone()[0]
@@ -75,10 +78,10 @@ def home():
     chart_values = [r[1] for r in rows]
     chart_analysed = [int(r[2]) for r in rows]
 
-    #role switch to choose the role
+    # role switch to choose the role
     role = request.args.get('role')
 
-    #creating the namelist
+    # creating the namelists for both roles
 
     people = []
     if role == 'client':
@@ -93,15 +96,17 @@ def home():
         people = cursor.fetchall()
         
 
-    #close opened connections
+    # close opened connections
     cursor.close()
     connection.close()
-    
+
+    #giving the needed parameters to render the landing page in HTML
     return render_template('index.html', samples_total = samples_total, samples_open = samples_open,
                             samples_overdue = samples_overdue, samples_avg_turnaround = samples_avg_turnaround, 
                             samples_analysed_intime = samples_analysed_intime ,role = role, people = people, 
                             chart_labels = chart_labels, chart_values = chart_values, chart_analysed = chart_analysed)
 
+# Function which is connecting always to the MY-SQL Database with username and password
 def get_db_connection():
     connection = mysql.connector.connect(
         host = os.getenv('DB_HOST'),
@@ -113,17 +118,23 @@ def get_db_connection():
     return connection
 
 @app.route('/about')
+
+# The About page is rendered when it was clicked
 def about():
     return render_template('about.html')
 
+# The Help page is rendered when it was clicked
 @app.route('/help')
 def help():
     return render_template('help.html')
 
+# The Contact page is rendered when it was clicked
 @app.route('/contact')
 def contact():
     return render_template('contact.html')
 
+# This page is the addition for landing page, when the role was chosen
+# after then the name of client/analyst can be choosen and then continue to the next page
 @app.route('/select')
 def select():
     #takes role and person id from input (index page to redirect to next page)
@@ -138,27 +149,38 @@ def select():
 
     return redirect(url_for('home'))
 
+# Creating the Client page with the needed SQL-statements
 @app.route('/client/<int:client_id>')
 def client(client_id):
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    #getting the name from the chosen client from the DB
+    #getting the name from the chosen client from the DB 
     cursor.execute('select name, surname from employee where employee_id = %s', (client_id,))
     person = cursor.fetchone()
 
+    # defining some parameters needed for SQL-statements and pageination
+    # requesting the search text and if there is none an empty sting is taken
     search = request.args.get('search') or ''
+    # requesting the current page (when page is empty it starts with 1)
     page = request.args.get('page', 1, type = int)
+    # defining number of rows on one page in the tables with pageination
     per_page = 20
 
+    # checking if a sorting column was chosen if none creation date is default
     sort = request.args.get('sort', 'creation')
+
+    # validates the sort input for example when entered as URL when not correct uses default
+    # checks if sort is client or analyst because in client page those are not available
     if sort not in sort_columns or sort in ('client', 'analyst'):
         sort = 'creation'
-    
+
+    # checks direction of sort if none default is descending
     direction = request.args.get('dir', 'desc')
     if direction not in ('asc', 'desc'):
         direction = 'desc'
 
+    # SQL-statment to count max amount of samples in output, needed for pagination
     cursor.execute('''
                     select count(*)
                     from sample as s
@@ -168,10 +190,13 @@ def client(client_id):
                     and concat_ws(' ', s.batch_no, p.name, t.name_long, s.creation_date,
                     s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
                     ''', (client_id, '%' + search +'%'))
-
+    # Division of number of outputs with per_page to see max pages needed (last page maybe 
+    # not fully used)
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
-    #getting all samples which are registered to this client
+    # getting all samples which are registered to this client combined with search and 
+    # direction criteria, limit tells only the first 20 rows are used and offset is needed
+    # for following pages (page two rows 21-40 are reportet)
     cursor.execute('''
                     select s.batch_no, p.name, t.name_long, s.creation_date, s.analysed,
                     s.result_value, t.lloq_unit, s.result_date, s.due_date,
@@ -192,6 +217,8 @@ def client(client_id):
                     , (client_id, '%' + search + '%', per_page, (page - 1) * per_page))
     samples = cursor.fetchall()
 
+    # SQL-statement used for creating the chart on client page counts the states of all samples
+    # registered to this client
     cursor.execute('''
                     select
                         coalesce(sum(analysed = 1),0),
@@ -214,6 +241,7 @@ def client(client_id):
                            chart_labels = chart_labels, page = page, total_pages = total_pages,
                            sort = sort, dir = direction)
 
+# Creating the Analyst page with the needed SQL-statements
 @app.route('/analyst/<int:analyst_id>')
 def analyst(analyst_id):
     connection = get_db_connection()
@@ -223,6 +251,7 @@ def analyst(analyst_id):
     cursor.execute('select name, surname from employee where employee_id = %s', (analyst_id,))
     person = cursor.fetchone()
 
+    # same as in client
     page = request.args.get('page', 1, type = int)
     per_page = 20
     search = request.args.get('search') or ''
@@ -249,7 +278,8 @@ def analyst(analyst_id):
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
     
-
+    # SQL-statement needed to get all samples which were analysed by the choosen analyst
+    # Table works with pagination
     cursor.execute('''select s.batch_no, p.name, t.name_long, s.creation_date, s.analysed, 
                     s.result_value, t.lloq_unit, s.result_date, s.due_date ,
                     case
@@ -269,6 +299,7 @@ def analyst(analyst_id):
                                             per_page, (page - 1) * per_page))
     done = cursor.fetchall()
 
+    #SQL-stateent to get open samples assigned to choosen analyst
     cursor.execute('''select s.batch_no, p.name, t.name_long, s.creation_date, s.analysed, 
                     s.result_date, s.due_date, 
                     case
@@ -283,12 +314,14 @@ def analyst(analyst_id):
                     order by s.due_date asc''', (analyst_id,))
     open_samples = cursor.fetchall()
 
+    #SQL-stateent to get tests analyst is qualified for
     cursor.execute('''select t.name_long, t.info_url from test as t
                         join analyst_qualification as aq on t.test_id = aq.test_id
                         where aq.analyst_id = %s''',(analyst_id,))
 
     qualified = cursor.fetchall() 
 
+    #SQL-stateent to get open samples unassaign to an analyst and in the lab from the analyst
     cursor.execute('''
     select s.batch_no, p.name, t.name_long, s.creation_date, s.due_date,
         case
@@ -313,6 +346,7 @@ def analyst(analyst_id):
 
     available = cursor.fetchall()
 
+    #SQL-stateent needed for chart on analyst page, number sample analysed per month
     cursor.execute('''
                     select date_format(result_date, '%Y-%m') as month, 
                     count(*) from sample
@@ -323,6 +357,8 @@ def analyst(analyst_id):
 
     counts = dict(cursor.fetchall())
 
+    # if month has none in SQL output is not recorded therefore here checked with last 12 months
+    # if not in SQL output it is added with 0 samples
     chart_samples = [counts.get(m, 0) for m in chart_months]
     
     cursor.close()
@@ -336,13 +372,16 @@ def analyst(analyst_id):
                              analyst_id = analyst_id, search = search, sort = sort,
                              dir = direction)
 
+# Creating the All samples page with the needed SQL-statements
 @app.route('/samples')
 def all_samples():
 
     connection = get_db_connection()
     cursor = connection.cursor()
 
+    # similar to client and analyst
     search = request.args.get('search') or ''
+    # is checked if a status filter was choosen if not string is empty
     status = request.args.get('status') or ''
 
     page = request.args.get('page', 1, type = int)
@@ -357,7 +396,8 @@ def all_samples():
     if direction not in ('asc', 'desc'):
         direction = 'desc'
 
-
+    # preparing snippets from SQL-statements to combine with variable parts (status, search 
+    # or sorting)
     joins = '''from sample as s
         left join product as p on s.product_id = p.product_id
         join test as t on s.test_id = t.test_id
@@ -376,6 +416,8 @@ def all_samples():
 
     total_pages = max(1, math.ceil(cursor.fetchone()[0] / per_page))
 
+    # Statement to get all samples in the database with status, search and order 
+    # criterias included
     cursor.execute('''
                     select s.sample_id, s.batch_no,
                         p.name, t.name_long,
@@ -406,7 +448,7 @@ def all_samples():
 
 
 #------------REST API---------------
-@app.route('/api/tests')
+@app.route('/api/tests') # API to get all tests
 def api_tests():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary = True)
@@ -422,7 +464,7 @@ def api_tests():
 
     return jsonify(tests)
 
-@app.route('/api/stats')
+@app.route('/api/stats') # API to get stats from landing page in JSON-format
 def api_stats():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary = False)
@@ -448,7 +490,8 @@ def api_stats():
                     'samples_overdue':samples_overdue, 'avg_turnaround':samples_avg_turnaround, 
                     'analysed_in_time':samples_analysed_intime})
 
-@app.route('/api/batches/<batch_no>')
+@app.route('/api/batches/<batch_no>') # Get Samples from a specific batch incl. error 
+                                      # handling with unknown batch
 def api_batch(batch_no):
     connection = get_db_connection()
     cursor = connection.cursor(dictionary = True)
@@ -482,7 +525,7 @@ def api_batch(batch_no):
                     'samples':samples})
 
 
-@app.route('/api/samples')
+@app.route('/api/samples') # Reciving all samples optionally limited to a specific status
 def api_status():
     status = request.args.get('status')
 

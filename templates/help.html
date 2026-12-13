@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{# Help page: user guide, explanation of the status and the REST API #}
+
 {% block title %}Help{% endblock %}
 
 {% block content %}
@@ -44,6 +46,7 @@
     </ul>
     <p>Product names link to PubChem, test names on the analyst page link to a scientific reference.</p>
 
+    {# table of the API endpoints, url_for builds the example links #}
     <h2>REST API</h2>
     <p>
         Other programs (for example a production system that checks a batch before release)
