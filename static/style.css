@@ -1,5 +1,7 @@
 /* ---------- color concept ----------
-   one main color (dark teal) + light neutral greys + one signal color (red) */
+   one main color (dark teal) + light neutral greys + one signal color (red)
+   the colors are defined once as variables and used below with var(--name),
+   so a color can be changed in one place for the whole website */
 :root {
     --primary:      #0f4c5c;   /* dark teal: header, table header, headings */
     --primary-soft: #d7ecef;   /* light teal: hover */
@@ -10,11 +12,15 @@
     --border:       #d0dde0;   /* table lines */
     --text:         #1f2d33;   /* normal text (almost black) */
     --danger:       #c0392b;   /* overdue */
-    --late:         #d35400;
-    --muted:        grey;
+    --late:         #d35400;   /* late (orange) */
+    --muted:        grey;      /* footer and labels of the key figures */
 
 }
 
+/* ---------- page layout (base.html) ---------- */
+
+/* white content area in the middle of the page with a maximum width,
+   margin auto centers it, overflow-x adds a scrollbar if a table is too wide */
 main {
     max-width: 1100px;
     margin: 0 auto;
@@ -23,6 +29,7 @@ main {
     overflow-x: auto;
 }
 
+/* margin 0 removes the default white border of the browser around the page */
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -30,6 +37,7 @@ body {
     color: var(--text);
 }
 
+/* dark bar at the top with the navigation */
 header {
     background-color: var(--primary);
     padding: 10px 15px;
@@ -39,11 +47,13 @@ h1, h2 {
     color: var(--primary);
 }
 
+/* h3 is used for the message when there are no unassigned samples (analyst page) */
 h3 {
     color: var(--primary);
     text-align: center;
 }
 
+/* links in the content (not in the navigation) */
 main a {
     color: var(--accent);
 }
@@ -55,6 +65,9 @@ footer {
     padding: 10px 15px;
 }
 
+/* ---------- forms (search field, dropdown, buttons) ---------- */
+
+/* cursor pointer shows the hand symbol, so it is clear that it can be clicked */
 button {
     background-color: var(--primary);
     color: white;
@@ -69,12 +82,14 @@ input {
     border: 1px solid var(--border);
 }
 
+/* dropdown with the names on the landing page */
 select {
     padding: 6px 10px;
     border: 1px solid var(--border);
     min-width: 250px;
 }
 
+/* links in the navigation bar: white without underline */
 nav a {
     margin: 0;
     color: white;
@@ -83,6 +98,9 @@ nav a {
     padding: 6px 10px;
 }
 
+/* ---------- tables ---------- */
+
+/* border-collapse merges the borders of neighbouring cells into one line */
 table {
     border-collapse: collapse;
     width: 100%;
@@ -103,14 +121,17 @@ td {
 
 }
 
+/* zebra stripes: every second row gets a light background, easier to read long tables */
 tbody tr:nth-child(even) {
     background-color: var(--stripe);
 }
 
+/* row under the mouse is highlighted */
 tbody tr:hover {
     background-color: var(--primary-soft);
 }
 
+/* status colors, the class is set in the templates depending on the SQL status */
 .overdue {
     color: var(--danger);
     font-weight: bold;
@@ -121,6 +142,9 @@ tbody tr:hover {
     font-weight: bold;
 }
 
+/* ---------- buttons made from links (role choice, status filter, Previous/Next) ---------- */
+
+/* links (<a>) styled to look like buttons, inline-block allows padding like a button */
 .btn {
     display: inline-block;
     background-color: var(--primary);
@@ -135,22 +159,29 @@ tbody tr:hover {
     background-color: var(--accent);
 }
 
+/* group of buttons next to each other (role choice and status filter),
+   flex puts them in one row, gap is the space between them */
 .role-choice {
     display: flex;
     gap: 15px;
     margin: 20px 0;
 }
 
+/* currently chosen role or status filter, class active is set in the template */
 .btn.active {
     background-color: var(--accent);
     outline: 3px solid var(--primary-soft);
 }
 
+/* ---------- key figures on the landing page ---------- */
+
+/* the five boxes in one row */
 .stats {
     display: flex;
     gap: 15px;
 }
 
+/* flex 1: all boxes get the same width */
 .stat {
     flex: 1;
     background-color: var(--stripe);
@@ -158,6 +189,7 @@ tbody tr:hover {
     padding: 15px;
 }
 
+/* overdue box gets a red line */
 .stat.danger {
     border-left: 4px solid var(--danger);
 }
@@ -172,6 +204,9 @@ tbody tr:hover {
     color: var(--muted);
 }
 
+/* ---------- charts ---------- */
+
+/* limits the size of the Chart.js charts (they always use the full width) and centers them */
 .chart-small {
     max-width: 350px;
     margin: 0 auto;
@@ -182,6 +217,9 @@ tbody tr:hover {
     margin: 0 auto;
 }
 
+/* ---------- pagination and search bar ---------- */
+
+/* page number and Previous/Next centered below the table */
 .pagination {
     margin-top: 15px;
     display: flex;
@@ -189,6 +227,7 @@ tbody tr:hover {
     justify-content: center;
 }
 
+/* search form left and filter buttons right (space-between) */
 .toolbar {
     display: flex;
     justify-content: space-between;
@@ -196,7 +235,9 @@ tbody tr:hover {
     margin: 20px 0;
 }
 
-/* text pages (about, help, contact) */
+/* ---------- text pages (about, help, contact) ---------- */
+
+/* code examples (API endpoints) in a monospace font with grey background */
 code {
     font-family: Consolas, monospace;
     background-color: var(--stripe);
@@ -204,25 +245,33 @@ code {
     border-radius: 3px;
 }
 
+/* limited width and more line spacing, long text is easier to read */
 .intro {
     max-width: 800px;
     line-height: 1.5;
 }
 
+/* highlighted note box (e.g. fictitious data) */
 .note {
     background-color: var(--stripe);
     border-left: 4px solid var(--accent);
     padding: 10px 15px;
 }
 
+/* ---------- landing page centering ---------- */
+
+/* centers the role buttons (used together with role-choice) */
 .centered {
     justify-content: center;
 }
 
+/* centers the dropdown and the GO button */
 .centered-form {
     text-align: center;
 }
 
+/* sortable column headers: links stay white without underline,
+   must be after "main a", otherwise the links would get the accent color */
 th a {
     color: white;
     text-decoration: none;
