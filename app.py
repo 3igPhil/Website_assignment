@@ -241,7 +241,8 @@ def analyst(analyst_id):
                     left join product as p on s.product_id = p.product_id
                     join test as t on s.test_id = t.test_id
                     where s.analyst_id = %s and s.analysed = 1
-                    and concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long, s.creation_date,
+                    and concat_ws(' ', s.sample_id, s.batch_no, p.name, t.name_long, 
+                    s.creation_date,
                         s.result_value, t.lloq_unit, s.result_date, s.due_date) like %s
                     ''', (analyst_id,'%' + search + '%'))
 
@@ -342,11 +343,11 @@ def all_samples():
     cursor = connection.cursor()
 
     search = request.args.get('search') or ''
+    status = request.args.get('status') or ''
 
     page = request.args.get('page', 1, type = int)
     per_page = 20
 
-    status = request.args.get('status') or ''
 
     sort = request.args.get('sort', 'creation')
     if sort not in sort_columns:

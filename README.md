@@ -92,7 +92,9 @@ static/
 sql/
     1_schema_extensions.sql   New table product and new columns (batch, result, info_url)
     2_fill_data.sql           Complete test data (empties the tables first)
+    3_data_refresh.sql        Moves all sample dates so the newest sample is from today
     create_user.sql           Technical user svc_webapp (read-only)
+    database_task_dump.sql    Complete dump of the database (schema and data)
 ERD.png                    Entity relationship diagram
 ```
 
@@ -109,8 +111,11 @@ ERD.png                    Entity relationship diagram
    ```
 
 2. **Create the database** (as root, e.g. in MySQL Workbench)
-   - TODO: import the dump `sql/database_task_dump.sql` (contains schema and data)
+   - Import the dump `sql/database_task_dump.sql` (contains schema and data), e.g. in
+     MySQL Workbench with *Server → Data Import → Import from Self-Contained File*
    - Then run `sql/create_user.sql` to create the read-only user `svc_webapp`
+   - Optional: run `sql/3_data_refresh.sql` to move all sample dates so that the newest
+     sample is from today (otherwise most open samples show as *Overdue* after a while)
 
 3. **Install the Python packages** (ideally in a virtual or conda environment)
    ```powershell
